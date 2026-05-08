@@ -1,0 +1,40 @@
+name: lumiere
+description: >
+  Lumière — A cinematic luxury recipe browser built on TheMealDB.
+  Production-grade Flutter app demonstrating REST API mastery,
+  clean architecture, and App Store-level UI/UX design.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.1
+  url_launcher: ^6.3.1
+  cached_network_image: ^3.3.1
+  shimmer: ^3.0.0
+  google_fonts: ^6.2.1
+  go_router: ^14.2.7
+  flutter_animate: ^4.5.0
+  flutter_native_splash: ^2.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
+flutter_native_splash:
+  color: "#0E0E0E"
+  color_dark: "#0E0E0E"
+  fullscreen: true
+  android_12:
+    color: "#0E0E0E"
+    color_dark: "#0E0E0E"
