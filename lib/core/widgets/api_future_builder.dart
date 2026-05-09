@@ -1,20 +1,5 @@
-/// lib/core/widgets/api_future_builder.dart
-///
-/// A reusable FutureBuilder wrapper that handles ALL four connection states
-/// required by Assignment §4.4:
-///   ✅ ConnectionState.waiting → shimmer/loading indicator
-///   ✅ hasError               → styled error message + Retry button
-///   ✅ hasData but empty      → friendly empty state
-///   ✅ hasData (normal)       → consumer's [builder] callback
-///
-/// Usage:
-/// ```dart
-/// ApiFutureBuilder<List<MealCategory>>(
-///   future: _categoriesFuture,
-///   onRetry: _loadCategories,
-///   builder: (context, categories) => CategoryGrid(categories: categories),
-/// );
-/// ```
+
+
 
 import 'package:flutter/material.dart';
 import '../../services/api_exception.dart';
@@ -22,16 +7,16 @@ import '../../services/api_exception.dart';
 class ApiFutureBuilder<T> extends StatelessWidget {
   final Future<T>? future;
 
-  /// Called when the data is ready and non-null.
+  
   final Widget Function(BuildContext context, T data) builder;
 
-  /// Called when the Retry button is tapped — should trigger a new Future.
+  
   final VoidCallback? onRetry;
 
-  /// Optional custom widget shown while loading.
+  
   final Widget? loadingWidget;
 
-  /// Optional custom empty-state widget (for list types).
+  
   final Widget? emptyWidget;
 
   const ApiFutureBuilder({
@@ -48,12 +33,12 @@ class ApiFutureBuilder<T> extends StatelessWidget {
     return FutureBuilder<T>(
       future: future,
       builder: (context, snapshot) {
-        // ── State 1: Loading ──────────────────────────────────────────────
+        
         if (snapshot.connectionState == ConnectionState.waiting) {
           return loadingWidget ?? const _DefaultLoading();
         }
 
-        // ── State 2: Error ────────────────────────────────────────────────
+        
         if (snapshot.hasError) {
           final error = snapshot.error;
           return _ErrorState(
@@ -62,19 +47,19 @@ class ApiFutureBuilder<T> extends StatelessWidget {
           );
         }
 
-        // ── State 3: No data ──────────────────────────────────────────────
+        
         if (!snapshot.hasData) {
           return emptyWidget ?? const _DefaultEmpty();
         }
 
-        // ── State 4: Data ready ───────────────────────────────────────────
+        
         return builder(context, snapshot.data as T);
       },
     );
   }
 }
 
-// ─── Default Loading ──────────────────────────────────────────────────────────
+
 
 class _DefaultLoading extends StatelessWidget {
   const _DefaultLoading();
@@ -85,7 +70,7 @@ class _DefaultLoading extends StatelessWidget {
       );
 }
 
-// ─── Default Empty ────────────────────────────────────────────────────────────
+
 
 class _DefaultEmpty extends StatelessWidget {
   const _DefaultEmpty();
@@ -96,7 +81,7 @@ class _DefaultEmpty extends StatelessWidget {
       );
 }
 
-// ─── Error State ──────────────────────────────────────────────────────────────
+
 
 class _ErrorState extends StatelessWidget {
   final ApiException error;
@@ -112,7 +97,7 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Icon
+            
             Icon(
               _iconForType(error.type),
               size: 48,
@@ -120,14 +105,14 @@ class _ErrorState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Message
+            
             Text(
               error.userFacingMessage,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
 
-            // HTTP status code badge (for serverError type)
+            
             if (error.statusCode != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -138,7 +123,7 @@ class _ErrorState extends StatelessWidget {
               ),
             ],
 
-            // Retry button — only shown when retrying makes sense
+            
             if (error.isRetryable && onRetry != null) ...[
               const SizedBox(height: 24),
               FilledButton.icon(

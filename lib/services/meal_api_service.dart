@@ -1,5 +1,4 @@
 
-
 import 'dart:convert';
 import 'dart:io' show SocketException;
 import 'dart:async' show TimeoutException;
@@ -11,7 +10,7 @@ import '../models/meal.dart';
 import 'api_exception.dart';
 
 class MealApiService {
-  // ─── Configuration ────────────────────────────────────────────────────────
+  
   static const String _host     = 'www.themealdb.com';
   static const String _basePath = '/api/json/v1/1';
   static const Duration _timeout = Duration(seconds: 10);
@@ -20,23 +19,19 @@ class MealApiService {
     'Accept':       'application/json',
   };
 
-  // ─── Singleton ────────────────────────────────────────────────────────────
   MealApiService._internal();
   static final MealApiService _instance = MealApiService._internal();
   factory MealApiService() => _instance;
 
-  // =========================================================================
-  // PUBLIC METHODS
-  // =========================================================================
 
-  /// GET /categories.php — all meal categories (Home screen).
+
   Future<List<MealCategory>> fetchAllCategories() async {
     final uri = Uri.https(_host, '$_basePath/categories.php');
     final response = await _get(uri);
     return _parseCategoryList(response.body);
   }
 
-  /// GET /filter.php?c={category} — meals in a category (Category screen).
+
   Future<List<Meal>> fetchMealsByCategory(String category) async {
     assert(category.isNotEmpty, 'fetchMealsByCategory: category must not be empty');
     final uri = Uri.https(
@@ -48,7 +43,7 @@ class MealApiService {
     return _parseMealList(response.body);
   }
 
-  /// GET /lookup.php?i={mealId} — full recipe (Detail screen).
+
   Future<Meal> fetchMealById(String mealId) async {
     assert(mealId.isNotEmpty, 'fetchMealById: mealId must not be empty');
     final uri = Uri.https(_host, '$_basePath/lookup.php', {'i': mealId});
@@ -56,11 +51,16 @@ class MealApiService {
     return _parseSingleMeal(response.body);
   }
 
-  // =========================================================================
-  // PRIVATE HTTP CORE
-  // =========================================================================
+  
+  Future<List<Meal>> searchMeals(String query) async {
+    if (query.trim().isEmpty) return const [];
+    final uri = Uri.https(_host, '$_basePath/search.php', {'s': query});
+    final response = await _get(uri);
+    return _parseMealList(response.body);
+  }
 
-  /// §4.1 — GET with 10-second timeout; all exceptions mapped to [ApiException].
+
+  
   Future<http.Response> _get(Uri uri) async {
     try {
       final response = await http
@@ -69,13 +69,10 @@ class MealApiService {
       _checkResponse(response);
       return response;
     } on SocketException catch (e) {
-      // Device has no internet or DNS resolution failed.
       throw ApiException.noInternet(originalError: e);
     } on TimeoutException catch (e) {
-      // Server did not respond within 10 seconds.
       throw ApiException.timeout(originalError: e);
     } on ApiException {
-      // Already typed — let it propagate.
       rethrow;
     } on FormatException catch (e) {
       throw ApiException.badFormat(originalError: e);
@@ -84,7 +81,7 @@ class MealApiService {
     }
   }
 
-  /// §4.1 — throws [ApiException.serverError] for any non-200 status.
+  
   void _checkResponse(http.Response response) {
     if (response.statusCode != 200) {
       throw ApiException.serverError(
@@ -94,9 +91,6 @@ class MealApiService {
     }
   }
 
-  // =========================================================================
-  // PRIVATE PARSING
-  // =========================================================================
 
   List<MealCategory> _parseCategoryList(String body) {
     try {
@@ -124,8 +118,13 @@ class MealApiService {
     try {
       final decoded = jsonDecode(body) as Map<String, dynamic>;
       final list    = decoded['meals'] as List<dynamic>?;
-      // TheMealDB returns null for empty categories — treat as empty list.
-      if (list == null) return const [];
+      
+      if (list == null) {
+        print('DEBUG: No meals found in API response');
+        return const [];
+      }
+      
+      print('DEBUG: Found ${list.length} meals in API response');
       return list
           .map((e) => Meal.fromJson(e as Map<String, dynamic>))
           .toList(growable: false);

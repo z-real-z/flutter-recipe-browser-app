@@ -1,5 +1,4 @@
 
-
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,7 +13,7 @@ import '../models/ingredient.dart';
 import '../services/meal_api_service.dart';
 import '../services/api_exception.dart';
 
-// ─── Design tokens (mirrored from home_screen.dart) ──────────────────────────
+
 abstract final class _D {
   static const Color void_    = Color(0xFF000000);
   static const Color inkDeep  = Color(0xFF080808);
@@ -71,13 +70,11 @@ abstract final class _D {
       );
 
   static List<BoxShadow> flameGlow(double r) => [
-        BoxShadow(color: flame.withOpacity(0.4), blurRadius: r),
+        BoxShadow(color: Color.fromRGBO(245, 158, 11, 0.4), blurRadius: r),
       ];
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  DETAIL SCREEN
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class DetailScreen extends StatefulWidget {
   static const String routeName = '/detail';
@@ -92,23 +89,25 @@ class _DetailScreenState extends State<DetailScreen>
 
   final _service = MealApiService();
 
-  // §4.4 — Future stored here, never created inside build()
+  
   late Future<Meal> _future;
 
-  // The summary Meal passed from CategoryScreen (has id + thumb, no ingredients)
-  late Meal _summary;
+  
+  Meal? _summary;
   bool _argsRead = false;
 
-  // Scroll-linked parallax
+  
   final _scroll = ScrollController();
   double _scrollOffset = 0;
+  double _lastNotifiedOffset = 0;
+  static const double _scrollThreshold = 8.0;
 
-  // Tab: 0 = Ingredients, 1 = Instructions
+  
   int _tab = 0;
 
   late final AnimationController _entranceCtrl;
 
-  // ── Lifecycle ──────────────────────────────────────────────────────────────
+  
 
   @override
   void initState() {
@@ -127,12 +126,20 @@ class _DetailScreenState extends State<DetailScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Route args are unavailable in initState — read once here.
+    
     if (!_argsRead) {
       _argsRead = true;
-      _summary = ModalRoute.of(context)!.settings.arguments as Meal;
-      _loadData();
-      _entranceCtrl.forward();
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Meal) {
+        _summary = args;
+        _loadData();
+        _entranceCtrl.forward();
+      } else {
+        
+        _future = Future.error(
+          ApiException.unknown('No meal argument provided'),
+        );
+      }
     }
   }
 
@@ -143,13 +150,14 @@ class _DetailScreenState extends State<DetailScreen>
     super.dispose();
   }
 
-  // ── Helpers ───────────────────────────────────────────────────────────────
+  
 
   void _loadData() {
-    _future = _service.fetchMealById(_summary.idMeal);
+    if (_summary == null) return;
+    _future = _service.fetchMealById(_summary!.idMeal);
   }
 
-  /// §4.4 — mounted check before setState after async gap.
+  
   void _onRetry() {
     if (!mounted) return;
     setState(_loadData);
@@ -157,17 +165,28 @@ class _DetailScreenState extends State<DetailScreen>
 
   void _onScroll() {
     if (!mounted) return;
-    setState(() => _scrollOffset = _scroll.offset);
+    final offset = _scroll.offset;
+    if ((offset - _lastNotifiedOffset).abs() >= _scrollThreshold) {
+      _lastNotifiedOffset = offset;
+      setState(() => _scrollOffset = offset);
+    }
   }
 
   Future<void> _launchYoutube(String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
+    try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      
+      try {
+        await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      } catch (_) {
+        
+      }
     }
   }
 
-  // ── Build ──────────────────────────────────────────────────────────────────
+  
 
   @override
   Widget build(BuildContext context) {
@@ -175,38 +194,41 @@ class _DetailScreenState extends State<DetailScreen>
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: _D.void_,
-        body: FutureBuilder<Meal>(
-          future: _future,
-          builder: (context, snap) {
+        body: _summary == null
+            
+            ? _NoArgErrorBody()
+            : FutureBuilder<Meal>(
+                future: _future,
+                builder: (context, snap) {
 
-            // ── State 1 · loading ─────────────────────────────────────────
-            if (snap.connectionState == ConnectionState.waiting) {
-              return _buildScrollFrame(loading: true);
-            }
+                  
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return _buildScrollFrame(loading: true);
+                  }
 
-            // ── State 2 · error ───────────────────────────────────────────
-            if (snap.hasError) {
-              final raw = snap.error;
-              final err = raw is ApiException
-                  ? raw
-                  : ApiException.unknown(raw!);
-              return _buildScrollFrame(error: err);
-            }
+                  
+                  if (snap.hasError) {
+                    final raw = snap.error;
+                    final err = raw is ApiException
+                        ? raw
+                        : ApiException.unknown(raw!);
+                    return _buildScrollFrame(error: err);
+                  }
 
-            // ── State 3 · no data ─────────────────────────────────────────
-            if (!snap.hasData) {
-              return _buildScrollFrame(empty: true);
-            }
+                  
+                  if (!snap.hasData) {
+                    return _buildScrollFrame(empty: true);
+                  }
 
-            // ── State 4 · data ────────────────────────────────────────────
-            return _buildScrollFrame(meal: snap.data);
-          },
-        ),
+                  
+                  return _buildScrollFrame(meal: snap.data);
+                },
+              ),
       ),
     );
   }
 
-  // ─── Scroll frame (collapsible hero + content) ────────────────────────────
+  
 
   Widget _buildScrollFrame({
     Meal? meal,
@@ -220,15 +242,15 @@ class _DetailScreenState extends State<DetailScreen>
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
-        // ── Collapsible hero image ─────────────────────────────────────────
+        
         _HeroSliver(
-          meal: meal ?? _summary,
+          meal: meal ?? _summary!,
           scrollOffset: _scrollOffset,
           entranceCtrl: _entranceCtrl,
           onBack: () => Navigator.of(context).pop(),
         ),
 
-        // ── Body content ──────────────────────────────────────────────────
+        
         if (loading)
           SliverFillRemaining(
             hasScrollBody: false,
@@ -258,9 +280,7 @@ class _DetailScreenState extends State<DetailScreen>
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  HERO SLIVER — parallax image header
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _HeroSliver extends StatelessWidget {
   final Meal meal;
@@ -292,13 +312,14 @@ class _HeroSliver extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // ── Parallax hero image ──────────────────────────────────────
-            Hero(
-              tag: 'meal_thumb_${meal.idMeal}',
-              child: Transform.translate(
+            
+            Transform.translate(
                 offset: Offset(0, -scrollOffset * 0.35),
-                child: CachedNetworkImage(
+                child: Hero(
+                  tag: 'meal_thumb_${meal.idMeal}',
+                  child: CachedNetworkImage(
                   imageUrl: meal.strMealThumb,
+                  memCacheWidth: 600,
                   fit: BoxFit.cover,
                   placeholder: (_, __) => _Shim(
                     child: Container(color: _D.inkMid),
@@ -312,7 +333,7 @@ class _HeroSliver extends StatelessWidget {
               ),
             ),
 
-            // ── Bottom gradient ──────────────────────────────────────────
+            
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -328,7 +349,7 @@ class _HeroSliver extends StatelessWidget {
               ),
             ),
 
-            // ── Back button ───────────────────────────────────────────────
+            
             Positioned(
               top: MediaQuery.paddingOf(context).top + 12,
               left: 16,
@@ -360,7 +381,7 @@ class _HeroSliver extends StatelessWidget {
                   .slideX(begin: -0.2, end: 0),
             ),
 
-            // ── Meal name & tags overlay ──────────────────────────────────
+            
             Positioned(
               left: _D.gutter,
               right: _D.gutter,
@@ -399,9 +420,7 @@ class _HeroSliver extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  DETAIL BODY — tabs + content
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _DetailBody extends StatelessWidget {
   final Meal meal;
@@ -426,7 +445,7 @@ class _DetailBody extends StatelessWidget {
           children: [
             const SizedBox(height: 28),
 
-            // ── YouTube banner ────────────────────────────────────────────
+            
             if (meal.strYoutube != null && meal.strYoutube!.isNotEmpty)
               _YoutubeBanner(
                 url: meal.strYoutube!,
@@ -435,12 +454,12 @@ class _DetailBody extends StatelessWidget {
 
             const SizedBox(height: 32),
 
-            // ── Tab selector ──────────────────────────────────────────────
+            
             _TabBar(current: tab, onChanged: onTabChanged),
 
             const SizedBox(height: 28),
 
-            // ── Tab content ───────────────────────────────────────────────
+            
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 350),
               switchInCurve: Curves.easeOutCubic,
@@ -467,7 +486,7 @@ class _DetailBody extends StatelessWidget {
 
             const SizedBox(height: 60),
 
-            // ── Tags ──────────────────────────────────────────────────────
+            
             if (meal.strTags != null && meal.strTags!.isNotEmpty)
               _TagsRow(tags: meal.strTags!),
 
@@ -479,7 +498,7 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
-// ─── YouTube banner ───────────────────────────────────────────────────────────
+
 
 class _YoutubeBanner extends StatelessWidget {
   final String url;
@@ -494,10 +513,10 @@ class _YoutubeBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: _D.inkMid,
           borderRadius: BorderRadius.circular(_D.cardRadius),
-          border: Border.all(color: const Color(0xFFFF0000).withOpacity(0.25)),
+          border: Border.all(color: const Color(0x40FF0000)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFF0000).withOpacity(0.08),
+              color: const Color(0x14FF0000),
               blurRadius: 20,
               spreadRadius: 0,
             ),
@@ -556,7 +575,7 @@ class _YoutubeBanner extends StatelessWidget {
   }
 }
 
-// ─── Tab bar ──────────────────────────────────────────────────────────────────
+
 
 class _TabBar extends StatelessWidget {
   final int current;
@@ -616,7 +635,7 @@ class _TabChip extends StatelessWidget {
   }
 }
 
-// ─── Ingredients tab ──────────────────────────────────────────────────────────
+
 
 class _IngredientsTab extends StatelessWidget {
   final List<Ingredient> ingredients;
@@ -662,7 +681,7 @@ class _IngredientRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
-            // Index dot
+            
             Container(
               width: 28,
               height: 28,
@@ -670,7 +689,7 @@ class _IngredientRow extends StatelessWidget {
                 color: _D.flameGhost,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: _D.flame.withOpacity(0.25),
+                  color: const Color(0x40F59E0B),
                 ),
               ),
               child: Center(
@@ -686,7 +705,7 @@ class _IngredientRow extends StatelessWidget {
             ),
             const SizedBox(width: 14),
 
-            // Ingredient name
+            
             Expanded(
               child: Text(
                 ingredient.name,
@@ -698,7 +717,7 @@ class _IngredientRow extends StatelessWidget {
               ),
             ),
 
-            // Measure
+            
             Text(
               ingredient.measure,
               style: GoogleFonts.barlow(
@@ -721,7 +740,7 @@ class _IngredientRow extends StatelessWidget {
   }
 }
 
-// ─── Instructions tab ─────────────────────────────────────────────────────────
+
 
 class _InstructionsTab extends StatelessWidget {
   final List<String> steps;
@@ -761,7 +780,7 @@ class _StepBlock extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Step number column
+          
           Column(
             children: [
               Container(
@@ -798,7 +817,7 @@ class _StepBlock extends StatelessWidget {
           ),
           const SizedBox(width: 14),
 
-          // Step text
+          
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -817,7 +836,7 @@ class _StepBlock extends StatelessWidget {
   }
 }
 
-// ─── Tags row ─────────────────────────────────────────────────────────────────
+
 
 class _TagsRow extends StatelessWidget {
   final String tags;
@@ -859,7 +878,7 @@ class _TagPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: _D.flameGhost,
         borderRadius: BorderRadius.circular(50),
-        border: Border.all(color: _D.flame.withOpacity(0.25)),
+        border: Border.all(color: const Color(0x40F59E0B)),
       ),
       child: Text(
         label.toUpperCase(),
@@ -874,9 +893,7 @@ class _TagPill extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  ERROR / EMPTY / SKELETON
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _ErrorPanel extends StatelessWidget {
   final ApiException error;
@@ -903,7 +920,7 @@ class _ErrorPanel extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'serif',
                 fontSize: 80,
-                color: _D.flame.withOpacity(0.25),
+                color: const Color(0x40F59E0B),
                 height: 1,
               ),
             ),
@@ -938,7 +955,7 @@ class _EmptyPanel extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('✦',
               style: TextStyle(
-                  fontSize: 56, color: _D.flame.withOpacity(0.3))),
+                  fontSize: 56, color: const Color(0x4DF59E0B))),
           const SizedBox(height: 16),
           Text('Recipe not found',
               style: _D.display(24).copyWith(color: _D.pearl30)),
@@ -1010,7 +1027,7 @@ class _RetryButton extends StatelessWidget {
   }
 }
 
-// ─── Shimmer helpers ──────────────────────────────────────────────────────────
+
 
 class _Shim extends StatelessWidget {
   final Widget child;
@@ -1038,4 +1055,43 @@ class _ShimBox extends StatelessWidget {
           borderRadius: BorderRadius.circular(r),
         ),
       );
+}
+
+class _NoArgErrorBody extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('✕',
+              style: TextStyle(fontSize: 60, color: Color(0x40F59E0B))),
+          const SizedBox(height: 16),
+          Text('Meal not found',
+              style: _D.display(28), textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              decoration: BoxDecoration(
+                color: _D.flameGhost,
+                borderRadius: BorderRadius.circular(50),
+                border: Border.all(color: const Color(0x40F59E0B)),
+              ),
+              child: Text(
+                'GO BACK',
+                style: GoogleFonts.barlow(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                  color: _D.flame,
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
 }

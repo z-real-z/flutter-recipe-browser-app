@@ -12,11 +12,11 @@ import 'glass_container.dart';
 import '../../services/api_exception.dart';
 
 class ErrorView extends StatelessWidget {
-  /// The raw error object caught by FutureBuilder or try/catch
+  
   final Object error;
-  /// Called when the user taps "Try Again"
+  
   final VoidCallback onRetry;
-  /// Optional: compact mode for inline errors (no glass panel wrapper)
+  
   final bool compact;
 
   const ErrorView({
@@ -26,9 +26,9 @@ class ErrorView extends StatelessWidget {
     this.compact = false,
   });
 
-  // ─── ERROR CLASSIFIER ────────────────────────────────────────────────────
+  
   _ErrorData _classify() {
-    // 1. No internet — most common failure on mobile
+    
     if (error is SocketException) {
       return const _ErrorData(
         icon: Icons.wifi_off_rounded,
@@ -38,7 +38,7 @@ class ErrorView extends StatelessWidget {
       );
     }
 
-    // 2. Timeout — server too slow or offline
+    
     if (error is TimeoutException) {
       return const _ErrorData(
         icon: Icons.timer_off_rounded,
@@ -48,7 +48,7 @@ class ErrorView extends StatelessWidget {
       );
     }
 
-    // 3. Non-200 HTTP status — our custom ApiException
+    
     if (error is ApiException) {
       final e = error as ApiException;
       return _ErrorData(
@@ -59,7 +59,7 @@ class ErrorView extends StatelessWidget {
       );
     }
 
-    // 4. Malformed JSON from API
+    
     if (error is FormatException) {
       return const _ErrorData(
         icon: Icons.data_object_rounded,
@@ -69,7 +69,7 @@ class ErrorView extends StatelessWidget {
       );
     }
 
-    // 5. Catch-all — any other Dart/Flutter exception
+    
     return _ErrorData(
       icon: Icons.error_outline_rounded,
       title: 'Something Went Wrong',
@@ -93,7 +93,7 @@ class ErrorView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // ── Icon with circular glow ring ─────────────────────────────
+              
               Container(
                 width: 80, height: 80,
                 decoration: BoxDecoration(
@@ -109,7 +109,7 @@ class ErrorView extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.xl),
 
-              // ── Title ─────────────────────────────────────────────────────
+              
               Text(
                 data.title,
                 style: AppTypography.headlineMd.withSize(20),
@@ -118,7 +118,7 @@ class ErrorView extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.sm),
 
-              // ── Message ───────────────────────────────────────────────────
+              
               Text(
                 data.message,
                 style: AppTypography.bodySm,
@@ -127,9 +127,7 @@ class ErrorView extends StatelessWidget {
 
               const SizedBox(height: AppSpacing.xxl),
 
-              // ── Retry CTA ─────────────────────────────────────────────────
-              // ASSIGNMENT §4.5: "Retry button that brings data back after
-              // re-enabling internet"
+
               SizedBox(
                 width: double.infinity,
                 child: GlassButton(
@@ -143,15 +141,14 @@ class ErrorView extends StatelessWidget {
         ),
       ),
     )
-    // Animate: fade + slide up from slightly below
+    
     .animate()
     .fadeIn(duration: AppDurations.standard, curve: AppCurves.enter)
     .slideY(begin: 0.05, end: 0, duration: AppDurations.standard, curve: AppCurves.enter);
   }
 }
 
-// ─── COMPACT ERROR ────────────────────────────────────────────────────────────
-/// Inline compact error — for embedding inside a card or list, no glass panel.
+
 class _CompactError extends StatelessWidget {
   final _ErrorData data;
   final VoidCallback onRetry;
@@ -178,7 +175,7 @@ class _CompactError extends StatelessWidget {
   }
 }
 
-// ─── PRIVATE DATA CLASS ───────────────────────────────────────────────────────
+
 class _ErrorData {
   final IconData icon;
   final String title;

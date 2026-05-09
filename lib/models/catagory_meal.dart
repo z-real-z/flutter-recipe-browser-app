@@ -45,7 +45,7 @@ class _CategoryMealCardState extends State<CategoryMealCard>
     super.dispose();
   }
 
-  // Stagger delay: first 8 cards animate, rest appear instantly
+  
   Duration get _staggerDelay {
     final staggerIndex = widget.index.clamp(0, 7);
     return Duration(milliseconds: 100 + staggerIndex * 80);
@@ -97,7 +97,7 @@ class _CategoryMealCardState extends State<CategoryMealCard>
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        // Layered shadow for floating depth
+        
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.6),
@@ -117,11 +117,12 @@ class _CategoryMealCardState extends State<CategoryMealCard>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // ── Hero image ────────────────────────────────────────────────
+            
             Hero(
               tag: 'meal_thumb_${widget.meal.idMeal}',
               child: CachedNetworkImage(
                 imageUrl: widget.meal.strMealThumb,
+                memCacheWidth: 300,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => _buildImageShimmer(),
                 errorWidget: (context, url, error) => Container(
@@ -135,7 +136,7 @@ class _CategoryMealCardState extends State<CategoryMealCard>
               ),
             ),
 
-            // ── Gradient overlay ──────────────────────────────────────────
+            
             Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -151,14 +152,14 @@ class _CategoryMealCardState extends State<CategoryMealCard>
               ),
             ),
 
-            // ── Index badge (top left) ─────────────────────────────────────
+            
             Positioned(
               top: 12,
               left: 12,
               child: _buildIndexBadge(),
             ),
 
-            // ── Meal name (bottom) ────────────────────────────────────────
+            
             Positioned(
               left: 12,
               right: 12,
@@ -192,7 +193,7 @@ class _CategoryMealCardState extends State<CategoryMealCard>
   }
 
   Widget _buildMealLabel() {
-    // Truncate long meal names elegantly
+    
     final name = widget.meal.strMeal;
     final displayName = name.length > 28 ? '${name.substring(0, 26)}...' : name;
 
@@ -200,7 +201,7 @@ class _CategoryMealCardState extends State<CategoryMealCard>
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Optional: area tag if available
+        
         if (widget.meal.strArea != null && widget.meal.strArea!.isNotEmpty)
           Text(
             widget.meal.strArea!.toUpperCase(),

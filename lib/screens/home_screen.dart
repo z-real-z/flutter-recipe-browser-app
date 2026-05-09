@@ -1,27 +1,5 @@
-/// lib/screens/home_screen.dart
-///
-/// ████████████████████████████████████████████████████████████████████
-/// ██                                                                ██
-/// ██   L U M I È R E  —  HOME SCREEN  (production-stable)          ██
-/// ██                                                                ██
-/// ████████████████████████████████████████████████████████████████████
-///
-/// Assignment §4.4 compliance:
-///   ✅ Future assigned in initState, never in build()
-///   ✅ mounted guard before every setState
-///   ✅ FutureBuilder — all 4 states (waiting / error / empty / data)
-///   ✅ Retry on ALL error types
-///   ✅ Zero http imports
-///
-/// Stability fixes applied in this version:
-///   ✅ Particle AnimationController uses AnimatedBuilder — only the
-///      CustomPaint layer repaints; the rest of the tree is untouched.
-///   ✅ Scroll listener uses a 16px debounce threshold to prevent
-///      excessive setState calls on every pixel of scroll.
-///   ✅ Hero tags use category ID (not index) — safe across navigation.
-///   ✅ withOpacity() calls replaced with Color.fromRGBO where lint warns.
-///   ✅ Error panel shows Retry button for ALL error types.
-///   ✅ Null safety: categories.isNotEmpty guard before index access.
+
+
 
 import 'dart:math' as math;
 import 'dart:ui';
@@ -37,9 +15,7 @@ import '../services/meal_api_service.dart';
 import '../services/api_exception.dart';
 import 'category_screen.dart';
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  DESIGN TOKENS
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 abstract final class Lux {
   static const Color void_      = Color(0xFF000000);
@@ -97,9 +73,7 @@ abstract final class Lux {
   ];
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  AMBIENT PARTICLE SYSTEM
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _Particle {
   late double x, y, r, speed, opacity, phase;
@@ -140,9 +114,7 @@ class _ParticlePainter extends CustomPainter {
   bool shouldRepaint(_ParticlePainter old) => tick != old.tick;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  HOME SCREEN
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class HomeScreen extends StatefulWidget {
   static const String routeName = '/';
@@ -157,13 +129,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late Future<List<MealCategory>> _future;
 
   final _scroll = ScrollController();
-  // FIX: threshold-gated scroll offset to prevent a setState every pixel.
+  
   double _scrollOffset = 0;
   double _lastNotifiedOffset = 0;
   static const double _scrollThreshold = 2.0;
 
-  // Particle system — AnimationController only drives CustomPaint repaints,
-  // not the entire widget tree.
+
   late final AnimationController _particleCtrl;
   final _rng = math.Random(42);
   late final List<_Particle> _particles;
@@ -180,8 +151,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     _particles = List.generate(28, (_) => _Particle(_rng));
 
-    // Particle controller drives CustomPaint ONLY via AnimatedBuilder.
-    // No setState called here — the RepaintBoundary handles isolation.
+
     _particleCtrl = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 60),
@@ -218,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     setState(_loadData);
   }
 
-  // FIX: Only call setState when scroll offset changes by more than threshold.
+  
   void _onScroll() {
     if (!mounted) return;
     final offset = _scroll.offset;
@@ -244,17 +214,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         backgroundColor: Lux.void_,
         body: Stack(
           children: [
-            // ── Layer 0: Particles — isolated in RepaintBoundary so
-            //    AnimatedBuilder repaints ONLY this CustomPaint layer.
+
             RepaintBoundary(
               child: AnimatedBuilder(
                 animation: _particleCtrl,
                 builder: (context, _) {
-                  // Update particle positions on every animation frame.
-                  // This is safe because it only triggers a repaint of the
-                  // CustomPaint, not the full Scaffold tree.
+
+                  
                   for (final p in _particles) {
-                    p.update(_rng, 16.0); // assume ~60fps
+                    p.update(_rng, 16.0); 
                   }
                   return CustomPaint(
                     size: size,
@@ -267,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ),
             ),
 
-            // ── Layer 1: Radial glow (static, no repaints) ───────────────
+            
             Positioned(
               top: -120, right: -80,
               child: IgnorePointer(
@@ -276,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(colors: [
-                      Color(0x1FF59E0B), // flame at 12%
+                      Color(0x1FF59E0B), 
                       Colors.transparent,
                     ]),
                   ),
@@ -284,16 +252,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ),
             ),
 
-            // ── Layer 2: Main content ─────────────────────────────────────
+            
             FutureBuilder<List<MealCategory>>(
               future: _future,
               builder: (context, snap) {
-                // State 1: loading
+                
                 if (snap.connectionState == ConnectionState.waiting) {
                   return _SkeletonBody();
                 }
 
-                // State 2: error
+                
                 if (snap.hasError) {
                   final e = snap.error;
                   return _ErrorBody(
@@ -304,12 +272,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   );
                 }
 
-                // State 3: empty / no data
+                
                 if (!snap.hasData || snap.data!.isEmpty) {
                   return const _EmptyBody();
                 }
 
-                // State 4: data
+                
                 return _ContentBody(
                   categories:    snap.data!,
                   scroll:        _scroll,
@@ -324,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               },
             ),
 
-            // ── Layer 3: Top bar ──────────────────────────────────────────
+            
             _TopBar(scrollOffset: _scrollOffset),
           ],
         ),
@@ -333,9 +301,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  TOP BAR
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _TopBar extends StatelessWidget {
   final double scrollOffset;
@@ -420,9 +386,7 @@ class _TopBarIcon extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  CONTENT BODY
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _ContentBody extends StatelessWidget {
   final List<MealCategory> categories;
@@ -491,9 +455,7 @@ class _ContentBody extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  CINEMATIC HERO
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _CinematicHero extends StatelessWidget {
   final List<MealCategory> categories;
@@ -513,7 +475,7 @@ class _CinematicHero extends StatelessWidget {
     final heroH    = MediaQuery.sizeOf(context).height * 0.72;
     final parallax = scrollOffset * 0.45;
 
-    // FIX: Guard against empty list before accessing index.
+    
     if (categories.isEmpty) return SizedBox(height: heroH);
 
     final heroIndex    = 2 % categories.length;
@@ -603,9 +565,7 @@ class _CinematicHero extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  FEATURED REEL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _FeaturedReel extends StatelessWidget {
   final List<MealCategory> categories;
@@ -716,13 +676,13 @@ class _FeaturedCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // FIX: Hero tag uses category ID, not positional index.
-            // This prevents Hero tag collisions when same category
-            // appears in both FeaturedReel and MasonryGrid.
+
+            
             Hero(
               tag: 'cat_featured_${category.idCategory}',
               child: CachedNetworkImage(
                 imageUrl: category.strCategoryThumb,
+                memCacheWidth: 450,
                 fit: BoxFit.cover,
                 placeholder: (_, __) => Container(color: Lux.inkMid),
                 errorWidget: (_, __, ___) => Container(color: Lux.inkMid),
@@ -782,9 +742,7 @@ class _FeaturedCard extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  MASONRY GRID
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _MasonryGrid extends StatelessWidget {
   final List<MealCategory> categories;
@@ -871,19 +829,11 @@ class _MasonryRow extends StatelessWidget {
     }
 
     return row
-        .animate()
-        .fadeIn(delay: delay, duration: 550.ms)
-        .slideY(
-          begin: 0.1, end: 0,
-          delay: delay, duration: 550.ms,
-          curve: Curves.easeOutCubic,
-        );
+        ;
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  GRID CARD
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _GridCard extends StatefulWidget {
   final MealCategory category;
@@ -908,12 +858,10 @@ class _GridCardState extends State<_GridCard> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onTap: () => widget.onTap(widget.category),
       onTapDown:   (_) => setState(() => _pressed = true),
       onTapCancel: ()  => setState(() => _pressed = false),
-      onTapUp:     (_) {
-        setState(() => _pressed = false);
-        widget.onTap(widget.category);
-      },
+      onTapUp:     (_) => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? 0.96 : 1.0,
         duration: const Duration(milliseconds: 120),
@@ -958,6 +906,7 @@ class _GridCardInner extends StatelessWidget {
           children: [
             CachedNetworkImage(
               imageUrl: category.strCategoryThumb,
+              memCacheWidth: 300,
               fit: BoxFit.cover,
               placeholder: (_, __) => Container(color: Lux.inkMid),
               errorWidget: (_, __, ___) => Container(
@@ -1068,9 +1017,7 @@ class _GridCardInner extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  ORNAMENT DIVIDER
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _OrnamentDivider extends StatelessWidget {
   @override
@@ -1113,9 +1060,7 @@ class _OrnamentDivider extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  EDITORIAL LABEL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _EditorialLabel extends StatelessWidget {
   final String line1, line2;
@@ -1135,9 +1080,7 @@ class _EditorialLabel extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  FLAME PILL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _FlamePill extends StatelessWidget {
   final String label;
@@ -1175,9 +1118,7 @@ class _FlamePill extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  SKELETON (loading state)
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _SkeletonBody extends StatelessWidget {
   @override
@@ -1275,9 +1216,7 @@ class _SkeletonBody extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  ERROR STATE
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _ErrorBody extends StatelessWidget {
   final ApiException error;
@@ -1313,7 +1252,7 @@ class _ErrorBody extends StatelessWidget {
               style: Lux.body,
               textAlign: TextAlign.center,
             ),
-            // FIX: Always show Retry — all errors are retryable.
+            
             const SizedBox(height: 32),
             GestureDetector(
               onTap: onRetry,
@@ -1350,9 +1289,7 @@ class _ErrorBody extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  EMPTY STATE
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _EmptyBody extends StatelessWidget {
   const _EmptyBody();
@@ -1370,9 +1307,7 @@ class _EmptyBody extends StatelessWidget {
       );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  SHIMMER HELPERS
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _Shim extends StatelessWidget {
   final Widget child;

@@ -20,8 +20,7 @@ class LumiereShimmer extends StatelessWidget {
   }
 }
 
-// ─── BASE SHIMMER BOX ─────────────────────────────────────────────────────────
-/// A basic skeleton rectangle. The shimmer package animates the gradient over it.
+
 class ShimmerBox extends StatelessWidget {
   final double? width;
   final double height;
@@ -47,7 +46,7 @@ class ShimmerBox extends StatelessWidget {
   }
 }
 
-// ─── HOME SCREEN — CATEGORY GRID SHIMMER ─────────────────────────────────────
+
 class ShimmerCategoryGrid extends StatelessWidget {
   const ShimmerCategoryGrid({super.key});
 
@@ -87,7 +86,7 @@ class _ShimmerCategoryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image area
+          
           ShimmerBox(height: 140, borderRadius: AppRadius.lg),
           const SizedBox(height: AppSpacing.sm),
           Padding(
@@ -110,7 +109,7 @@ class _ShimmerCategoryCard extends StatelessWidget {
   }
 }
 
-// ─── CATEGORY SCREEN — MEAL LIST SHIMMER ─────────────────────────────────────
+
 class ShimmerMealList extends StatelessWidget {
   const ShimmerMealList({super.key});
 
@@ -172,7 +171,7 @@ class _ShimmerMealListItem extends StatelessWidget {
   }
 }
 
-// ─── DETAIL SCREEN SHIMMER ────────────────────────────────────────────────────
+
 class ShimmerDetailScreen extends StatelessWidget {
   const ShimmerDetailScreen({super.key});
 
@@ -184,14 +183,14 @@ class ShimmerDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Hero image
+            
             ShimmerBox(height: 300, borderRadius: 0),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Meal name
+                  
                   const ShimmerBox(height: 34),
                   const SizedBox(height: AppSpacing.xs),
                   ShimmerBox(
@@ -199,7 +198,7 @@ class ShimmerDetailScreen extends StatelessWidget {
                     height: 34,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  // Badge row
+                  
                   const Row(children: [
                     ShimmerBox(width: 80, height: 30),
                     SizedBox(width: AppSpacing.xs),
@@ -208,10 +207,10 @@ class ShimmerDetailScreen extends StatelessWidget {
                     ShimmerBox(width: 70, height: 30),
                   ]),
                   const SizedBox(height: AppSpacing.xxl),
-                  // Section title
+                  
                   const ShimmerBox(width: 140, height: 18, borderRadius: AppRadius.xs),
                   const SizedBox(height: AppSpacing.md),
-                  // Ingredient chips
+                  
                   Wrap(
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xs,
@@ -221,7 +220,7 @@ class ShimmerDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxl),
-                  // Instructions section
+                  
                   const ShimmerBox(width: 160, height: 18, borderRadius: AppRadius.xs),
                   const SizedBox(height: AppSpacing.md),
                   ...List.generate(4, (_) => const Column(children: [

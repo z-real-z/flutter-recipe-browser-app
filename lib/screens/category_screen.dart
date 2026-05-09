@@ -1,26 +1,5 @@
-// lib/screens/category_screen.dart
-//
-// ████████████████████████████████████████████████████████████████████
-// ██                                                                ██
-// ██   L U M I È R E  —  CATEGORY SCREEN  (production-stable)      ██
-// ██                                                                ██
-// ████████████████████████████████████████████████████████████████████
-//
-// Assignment §4.4 compliance:
-//   ✅ Future assigned in didChangeDependencies, never in build()
-//   ✅ mounted guard before every setState
-//   ✅ FutureBuilder — all 4 states (waiting / error / empty / data)
-//   ✅ Retry on ALL error types
-//   ✅ Zero http imports
-//
-// Stability fixes applied in this version:
-//   ✅ Scroll listener uses 2px threshold — prevents excessive setState
-//   ✅ Hero tag on MealCard matches DetailScreen exactly: 'meal_{id}'
-//   ✅ Hero tag on category header uses 'cat_header_{id}' (no collision
-//      with HomeScreen's 'cat_featured_{id}')
-//   ✅ withOpacity replaced with Color.fromRGBO / const Color hex
-//   ✅ Defensive null guard on route arguments with clear error state
-//   ✅ Error panel shows Retry for ALL error types
+
+
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -35,9 +14,7 @@ import '../models/meal.dart';
 import '../services/meal_api_service.dart';
 import '../services/api_exception.dart';
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  LOCAL DESIGN TOKENS
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 abstract final class _Lux {
   static const Color void_      = Color(0xFF000000);
@@ -82,9 +59,7 @@ abstract final class _Lux {
       ];
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  CATEGORY SCREEN
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class CategoryScreen extends StatefulWidget {
   static const String routeName = '/category';
@@ -97,17 +72,17 @@ class CategoryScreen extends StatefulWidget {
 class _CategoryScreenState extends State<CategoryScreen>
     with TickerProviderStateMixin {
 
-  // §4.3: singleton service — zero HTTP calls in this file
+  
   final _service = MealApiService();
 
-  // §4.4: Future assigned in didChangeDependencies, never in build()
+  
   late Future<List<Meal>> _future;
 
-  // Route argument — read once in didChangeDependencies
+  
   MealCategory? _category;
   bool _argsRead = false;
 
-  // Scroll
+  
   final _scroll = ScrollController();
   double _scrollOffset = 0;
   double _lastNotifiedOffset = 0;
@@ -115,7 +90,7 @@ class _CategoryScreenState extends State<CategoryScreen>
 
   late final AnimationController _entranceCtrl;
 
-  // ── Lifecycle ──────────────────────────────────────────────────────────────
+  
 
   @override
   void initState() {
@@ -134,8 +109,7 @@ class _CategoryScreenState extends State<CategoryScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Route arguments are unavailable in initState — we read them here.
-    // Guard ensures we only trigger the fetch once.
+
     if (!_argsRead) {
       _argsRead = true;
       final args = ModalRoute.of(context)?.settings.arguments;
@@ -144,7 +118,7 @@ class _CategoryScreenState extends State<CategoryScreen>
         _loadData();
         _entranceCtrl.forward();
       } else {
-        // Defensive: if we somehow arrive without valid args, show an error.
+        
         _future = Future.error(
           ApiException.unknown('No category argument provided'),
         );
@@ -159,20 +133,20 @@ class _CategoryScreenState extends State<CategoryScreen>
     super.dispose();
   }
 
-  // ── Helpers ───────────────────────────────────────────────────────────────
+  
 
   void _loadData() {
     if (_category == null) return;
     _future = _service.fetchMealsByCategory(_category!.strCategory);
   }
 
-  /// §4.4: mounted check before setState after async gap.
+  
   void _onRetry() {
     if (!mounted) return;
     setState(_loadData);
   }
 
-  // FIX: threshold-gated scroll to avoid excessive setState calls
+  
   void _onScroll() {
     if (!mounted) return;
     final offset = _scroll.offset;
@@ -186,11 +160,11 @@ class _CategoryScreenState extends State<CategoryScreen>
     Navigator.of(context).pushNamed('/detail', arguments: meal);
   }
 
-  // ── Build ──────────────────────────────────────────────────────────────────
+  
 
   @override
   Widget build(BuildContext context) {
-    // If no valid category was passed, show an error immediately.
+    
     if (_category == null) {
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
@@ -225,12 +199,12 @@ class _CategoryScreenState extends State<CategoryScreen>
           future: _future,
           builder: (context, snap) {
 
-            // State 1 · loading
+            
             if (snap.connectionState == ConnectionState.waiting) {
               return _scrollFrame(child: _SkeletonGrid());
             }
 
-            // State 2 · error
+            
             if (snap.hasError) {
               final raw = snap.error;
               return _scrollFrame(
@@ -243,12 +217,12 @@ class _CategoryScreenState extends State<CategoryScreen>
               );
             }
 
-            // State 3 · empty
+            
             if (!snap.hasData || snap.data!.isEmpty) {
               return _scrollFrame(child: const _EmptyPanel());
             }
 
-            // State 4 · data
+            
             return _scrollFrame(meals: snap.data);
           },
         ),
@@ -256,7 +230,7 @@ class _CategoryScreenState extends State<CategoryScreen>
     );
   }
 
-  // ── Shared scroll frame (header + content) ────────────────────────────────
+  
 
   Widget _scrollFrame({Widget? child, List<Meal>? meals}) {
     return CustomScrollView(
@@ -266,14 +240,14 @@ class _CategoryScreenState extends State<CategoryScreen>
       ),
       slivers: [
 
-        // Collapsible hero header
+        
         _HeroHeader(
           category: _category!,
           scrollOffset: _scrollOffset,
           entranceCtrl: _entranceCtrl,
         ),
 
-        // Section label
+        
         SliverToBoxAdapter(
           child: _SectionLabel(
             category: _category!,
@@ -281,7 +255,7 @@ class _CategoryScreenState extends State<CategoryScreen>
           ),
         ),
 
-        // Content area
+        
         if (meals != null)
           _MealGrid(meals: meals, onTap: _goToDetail)
         else
@@ -296,9 +270,7 @@ class _CategoryScreenState extends State<CategoryScreen>
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  HERO HEADER
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _HeroHeader extends StatelessWidget {
   final MealCategory category;
@@ -353,9 +325,7 @@ class _HeroHeader extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  HERO BACKGROUND — parallax image + cinematic grade
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _HeroBackground extends StatelessWidget {
   final MealCategory category;
@@ -377,9 +347,8 @@ class _HeroBackground extends StatelessWidget {
       clipBehavior: Clip.hardEdge,
       children: [
 
-        // Parallax photo.
-        // FIX: Hero tag 'cat_header_{id}' — distinct from HomeScreen's
-        //      'cat_featured_{id}' to prevent Hero tag collisions.
+
+        
         Positioned(
           top: -parallax, left: 0, right: 0,
           bottom: -60 + parallax,
@@ -387,6 +356,7 @@ class _HeroBackground extends StatelessWidget {
             tag: 'cat_header_${category.idCategory}',
             child: CachedNetworkImage(
               imageUrl: category.strCategoryThumb,
+              memCacheWidth: 600,
               fit: BoxFit.cover,
               placeholder: (_, __) => Container(color: _Lux.inkMid),
               errorWidget: (_, __, ___) => Container(
@@ -401,7 +371,7 @@ class _HeroBackground extends StatelessWidget {
           ),
         ),
 
-        // Cinematic gradient grade
+        
         const Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -418,7 +388,7 @@ class _HeroBackground extends StatelessWidget {
           ),
         ),
 
-        // Left-edge vignette
+        
         const Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -436,7 +406,7 @@ class _HeroBackground extends StatelessWidget {
           ),
         ),
 
-        // Flame vein — amber light leak on left edge
+        
         Positioned(
           left: 0, top: 60, bottom: 0,
           child: Container(
@@ -458,7 +428,7 @@ class _HeroBackground extends StatelessWidget {
               .fadeIn(delay: 500.ms, duration: 900.ms),
         ),
 
-        // Editorial copy block
+        
         Positioned(
           left: _Lux.gutter, right: _Lux.gutter, bottom: 20,
           child: Column(
@@ -506,9 +476,7 @@ class _HeroBackground extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  BACK BUTTON
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _BackButton extends StatelessWidget {
   @override
@@ -545,9 +513,7 @@ class _BackButton extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  SECTION LABEL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _SectionLabel extends StatelessWidget {
   final MealCategory category;
@@ -593,7 +559,7 @@ class _SectionLabel extends StatelessWidget {
               '$count',
               style: GoogleFonts.cormorantGaramond(
                 fontSize: 42, fontWeight: FontWeight.w200,
-                color: const Color(0x59F59E0B), // flame at ~35%
+                color: const Color(0x59F59E0B), 
                 height: 1,
               ),
             ),
@@ -606,9 +572,7 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  MEAL GRID — 2-column sliver grid
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _MealGrid extends StatelessWidget {
   final List<Meal> meals;
@@ -639,9 +603,7 @@ class _MealGrid extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  MEAL CARD
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _MealCard extends StatefulWidget {
   final Meal meal;
@@ -666,30 +628,17 @@ class _MealCardState extends State<_MealCard> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onTap: widget.onTap,
       onTapDown:   (_) => setState(() => _pressed = true),
       onTapCancel: ()  => setState(() => _pressed = false),
-      onTapUp:     (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
+      onTapUp:     (_) => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? 0.96 : 1.0,
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
-        // FIX: Hero tag 'meal_{id}' — must match DetailScreen exactly.
-        child: Hero(
-          tag: 'meal_thumb_${widget.meal.idMeal}',
-          child: _MealCardInner(meal: widget.meal, index: widget.index),
-        ),
+        child: _MealCardInner(meal: widget.meal, index: widget.index),
       ),
-    )
-        .animate()
-        .fadeIn(delay: _delay, duration: 550.ms)
-        .slideY(
-          begin: 0.10, end: 0,
-          delay: _delay, duration: 550.ms,
-          curve: Curves.easeOutCubic,
-        );
+    );
   }
 }
 
@@ -716,17 +665,21 @@ class _MealCardInner extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CachedNetworkImage(
-              imageUrl: meal.strMealThumb,
-              fit: BoxFit.cover,
-              placeholder: (_, __) =>
-                  _Shim(child: Container(color: _Lux.inkMid)),
-              errorWidget: (_, __, ___) => Container(
-                color: _Lux.inkMid,
-                child: const Icon(
-                  Icons.restaurant,
-                  color: _Lux.pearl08,
-                  size: 28,
+            Hero(
+              tag: 'meal_thumb_${meal.idMeal}',
+              child: CachedNetworkImage(
+                imageUrl: meal.strMealThumb,
+                memCacheWidth: 300,
+                fit: BoxFit.cover,
+                placeholder: (_, __) =>
+                    _Shim(child: Container(color: _Lux.inkMid)),
+                errorWidget: (_, __, ___) => Container(
+                  color: _Lux.inkMid,
+                  child: const Icon(
+                    Icons.restaurant,
+                    color: _Lux.pearl08,
+                    size: 28,
+                  ),
                 ),
               ),
             ),
@@ -820,9 +773,7 @@ class _MealCardInner extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  ERROR PANEL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _ErrorPanel extends StatelessWidget {
   final ApiException error;
@@ -852,7 +803,7 @@ class _ErrorPanel extends StatelessWidget {
             const SizedBox(height: 10),
             Text(error.userFacingMessage,
                 style: _Lux.body, textAlign: TextAlign.center),
-            // FIX: Always show Retry — all errors are retryable.
+            
             const SizedBox(height: 32),
             _FlamePill(label: 'TRY AGAIN', onTap: onRetry),
           ],
@@ -869,9 +820,7 @@ class _ErrorPanel extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  EMPTY PANEL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _EmptyPanel extends StatelessWidget {
   const _EmptyPanel();
@@ -893,9 +842,7 @@ class _EmptyPanel extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  SKELETON GRID
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _SkeletonGrid extends StatelessWidget {
   @override
@@ -945,9 +892,7 @@ class _SkeletonGrid extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  FLAME PILL
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _FlamePill extends StatelessWidget {
   final String label;
@@ -977,9 +922,7 @@ class _FlamePill extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  SHIMMER HELPERS
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 class _Shim extends StatelessWidget {
   final Widget child;

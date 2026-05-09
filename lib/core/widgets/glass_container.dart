@@ -7,10 +7,7 @@ import '../constants/app_typography.dart';
 import '../constants/app_durations.dart';
 import '../constants/app_shadows.dart';
 
-// ─── GLASS CONTAINER ──────────────────────────────────────────────────────────
-/// The base glass panel widget. Wraps content in frosted glassmorphism.
-/// Use this for: panels, sections, modals, any non-interactive container.
-/// For tappable cards, use [GlassCard] instead.
+
 class GlassContainer extends StatelessWidget {
   final Widget child;
   final double borderRadius;
@@ -48,7 +45,7 @@ class GlassContainer extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(borderRadius),
             color: backgroundColor ?? AppColors.glassPanel,
-            // Gradient rim light — light appears to come from top-left
+            
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -68,7 +65,7 @@ class GlassContainer extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Top-edge amber rim light (CCSS "Level 3 active element" spec)
+              
               if (showTopGlow)
                 Positioned(
                   top: 0, left: 20, right: 20,
@@ -92,14 +89,7 @@ class GlassContainer extends StatelessWidget {
   }
 }
 
-// ─── GLASS CARD ───────────────────────────────────────────────────────────────
-/// A tappable glass panel with an animated press state.
-/// Use this for: category cards, meal list items, any clickable card.
-///
-/// The press animation:
-///   - Scale: 1.0 → 0.975 (subtle physical press feeling)
-///   - Shadow: deepens on press (z-axis lift feedback)
-///   - Glow: amber border appears on press start
+
 class GlassCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -131,8 +121,8 @@ class _GlassCardState extends State<GlassCard>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppDurations.micro,    // 80ms — instant physical feel
-      reverseDuration: AppDurations.fast, // 200ms — slightly slower release
+      duration: AppDurations.micro,    
+      reverseDuration: AppDurations.fast, 
     );
     _scaleAnim = Tween<double>(begin: 1.0, end: 0.975).animate(
       CurvedAnimation(parent: _controller, curve: AppCurves.pressDown),
@@ -182,10 +172,7 @@ class _GlassCardState extends State<GlassCard>
   }
 }
 
-// ─── GLASS BUTTON (Primary CTA) ───────────────────────────────────────────────
-/// The primary amber "cinematic button" from the CCSS spec.
-/// "Buttons should feel like physical glass — primary state uses a warm
-///  amber glow effect that spills outside the border."
+
 class GlassButton extends StatefulWidget {
   final String label;
   final VoidCallback? onTap;
@@ -288,9 +275,7 @@ class _GlassButtonState extends State<GlassButton>
   }
 }
 
-// ─── GLASS CHIP ───────────────────────────────────────────────────────────────
-/// CCSS "Spatial Chip" — for ingredient tags and filter labels.
-/// "Semi-translucent capsules that float slightly above the main card surface."
+
 class GlassChip extends StatelessWidget {
   final String label;
   final String? value;
@@ -351,8 +336,7 @@ class GlassChip extends StatelessWidget {
   }
 }
 
-// ─── GLASS BADGE ──────────────────────────────────────────────────────────────
-/// Small info badge — for "Italian", "Beef", "Easy" labels on detail screen.
+
 class GlassBadge extends StatelessWidget {
   final String label;
   final IconData? icon;

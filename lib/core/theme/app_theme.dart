@@ -1,22 +1,5 @@
-// lib/core/theme/app_theme.dart
-//
-// ═══════════════════════════════════════════════════════════════════════════
-//  LUMIÈRE — MATERIAL THEME SYSTEM v2
-//
-//  Configures Flutter's ThemeData so that EVERY Material widget
-//  (AppBar, Card, Chip, TextField, SnackBar, etc.) automatically
-//  uses the Lumière CCSS design system without any per-widget overrides.
-//
-//  WHAT THIS UPGRADES:
-//  v1 — set colorScheme + scaffold background. Everything else was default.
-//  v2 — overrides AppBar, Card, Chip, Divider, Icon, Snackbar, Input,
-//       ListTile, ProgressIndicator, Tooltip, PageTransitions, Scrollbar.
-//
-//  HOW IT WORKS:
-//  MaterialApp(theme: AppTheme.darkTheme) applies this globally.
-//  Widgets that respect the theme (most Material3 widgets do) pick up
-//  colors, typography, and shapes automatically.
-// ═══════════════════════════════════════════════════════════════════════════
+
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,34 +11,31 @@ import '../constants/app_durations.dart';
 class AppTheme {
   AppTheme._();
 
-  // ─── ENTRY POINT ──────────────────────────────────────────────────────────
-  /// The single dark theme for the entire Lumière app.
-  /// Use: MaterialApp(theme: AppTheme.darkTheme)
+
   static ThemeData get darkTheme => _buildTheme();
 
-  // ─── BUILDER ──────────────────────────────────────────────────────────────
+  
   static ThemeData _buildTheme() {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
 
-      // ── Color Scheme ───────────────────────────────────────────────────────
+      
       colorScheme: _colorScheme,
 
-      // ── Global scaffold background ─────────────────────────────────────────
+      
       scaffoldBackgroundColor: AppColors.background,
 
-      // ── Base text theme (Inter via google_fonts) ───────────────────────────
+      
       textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
         bodyColor: AppColors.textPrimary,
         displayColor: AppColors.textPrimary,
       ),
 
-      // ── System UI overlay ──────────────────────────────────────────────────
-      // Makes status bar transparent on Android so our background shows through
+
       appBarTheme: _appBarTheme,
 
-      // ── Component themes ───────────────────────────────────────────────────
+      
       cardTheme: _cardTheme,
       chipTheme: _chipTheme,
       dividerTheme: _dividerTheme,
@@ -69,8 +49,7 @@ class AppTheme {
       bottomSheetTheme: _bottomSheetTheme,
       dialogTheme: _dialogTheme,
 
-      // ── Page transitions ───────────────────────────────────────────────────
-      // Note: GoRouter controls most transitions — this affects Navigator.push
+
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
@@ -78,18 +57,17 @@ class AppTheme {
         },
       ),
 
-      // ── Tap / splash feedback ──────────────────────────────────────────────
+      
       splashColor: AppColors.amberGlow15,
       highlightColor: AppColors.amberGlow10,
       splashFactory: InkRipple.splashFactory,
 
-      // ── Visual density ─────────────────────────────────────────────────────
-      // "comfortable" gives slightly more padding than compact — premium feel
+
       visualDensity: VisualDensity.comfortable,
     );
   }
 
-  // ─── COLOR SCHEME ─────────────────────────────────────────────────────────
+  
   static const ColorScheme _colorScheme = ColorScheme(
     brightness: Brightness.dark,
     primary: AppColors.primary,
@@ -119,13 +97,13 @@ class AppTheme {
     surfaceTint: AppColors.surfaceTint,
   );
 
-  // ─── APP BAR ──────────────────────────────────────────────────────────────
+  
   static const AppBarTheme _appBarTheme = AppBarTheme(
     backgroundColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
     foregroundColor: AppColors.textPrimary,
-    centerTitle: false, // Left-aligned title is more editorial
+    centerTitle: false, 
     systemOverlayStyle: SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
@@ -135,12 +113,11 @@ class AppTheme {
     ),
   );
 
-  // ─── CARD ─────────────────────────────────────────────────────────────────
-  // FIXED: Changed CardTheme to CardThemeData
+
   static final CardThemeData _cardTheme = CardThemeData(
     color: AppColors.surfaceContainer,
-    surfaceTintColor: Colors.transparent, // Prevent M3 amber tinting on cards
-    elevation: 0, // We handle shadows via BoxDecoration in GlassCard
+    surfaceTintColor: Colors.transparent, 
+    elevation: 0, 
     shape: RoundedRectangleBorder(
       borderRadius: AppRadius.rCard,
     ),
@@ -151,8 +128,7 @@ class AppTheme {
     ),
   );
 
-  // ─── CHIP ─────────────────────────────────────────────────────────────────
-  // Used for ingredient tags and filter chips
+
   static ChipThemeData get _chipTheme => ChipThemeData(
     backgroundColor: AppColors.surfaceContainerHigh,
     selectedColor: AppColors.withAlpha(AppColors.primaryContainer, 0.20),
@@ -170,20 +146,20 @@ class AppTheme {
     ),
   );
 
-  // ─── DIVIDER ──────────────────────────────────────────────────────────────
+  
   static const DividerThemeData _dividerTheme = DividerThemeData(
     color: AppColors.outlineVariant,
     thickness: 0.5,
     space: 1,
   );
 
-  // ─── ICON ─────────────────────────────────────────────────────────────────
+  
   static const IconThemeData _iconTheme = IconThemeData(
     color: AppColors.textSecondary,
     size: 24,
   );
 
-  // ─── LIST TILE ────────────────────────────────────────────────────────────
+  
   static const ListTileThemeData _listTileTheme = ListTileThemeData(
     contentPadding: EdgeInsets.symmetric(
       horizontal: AppSpacing.screenH,
@@ -195,8 +171,7 @@ class AppTheme {
     dense: false,
   );
 
-  // ─── INPUT DECORATION ─────────────────────────────────────────────────────
-  // Search field styling — glass panel with amber cursor
+
   static InputDecorationTheme get _inputDecorationTheme => InputDecorationTheme(
     filled: true,
     fillColor: AppColors.glassPanel,
@@ -225,7 +200,7 @@ class AppTheme {
     suffixIconColor: AppColors.textTertiary,
   );
 
-  // ─── SNACK BAR ────────────────────────────────────────────────────────────
+  
   static SnackBarThemeData get _snackBarTheme => SnackBarThemeData(
     backgroundColor: AppColors.surfaceContainerHighest,
     contentTextStyle: GoogleFonts.inter(
@@ -237,7 +212,7 @@ class AppTheme {
     elevation: 8,
   );
 
-  // ─── PROGRESS INDICATOR ───────────────────────────────────────────────────
+  
   static const ProgressIndicatorThemeData _progressIndicatorTheme =
       ProgressIndicatorThemeData(
     color: AppColors.primaryContainer,
@@ -245,14 +220,14 @@ class AppTheme {
     circularTrackColor: AppColors.surfaceContainerHigh,
   );
 
-  // ─── SCROLLBAR ────────────────────────────────────────────────────────────
+  
   static const ScrollbarThemeData _scrollbarTheme = ScrollbarThemeData(
     thumbColor: WidgetStatePropertyAll(AppColors.outlineVariant),
     radius: Radius.circular(AppRadius.pill),
     thickness: WidgetStatePropertyAll(3),
   );
 
-  // ─── TOOLTIP ─────────────────────────────────────────────────────────────
+  
   static TooltipThemeData get _tooltipTheme => TooltipThemeData(
     decoration: BoxDecoration(
       color: AppColors.surfaceContainerHighest,
@@ -265,7 +240,7 @@ class AppTheme {
     waitDuration: AppDurations.medium,
   );
 
-  // ─── BOTTOM SHEET ─────────────────────────────────────────────────────────
+  
   static BottomSheetThemeData get _bottomSheetTheme => BottomSheetThemeData(
     backgroundColor: AppColors.surfaceContainerLow,
     surfaceTintColor: Colors.transparent,
@@ -275,8 +250,7 @@ class AppTheme {
     dragHandleSize: const Size(36, 4),
   );
 
-  // ─── DIALOG ───────────────────────────────────────────────────────────────
-  // FIXED: Changed DialogTheme to DialogThemeData
+
   static DialogThemeData get _dialogTheme => DialogThemeData(
     backgroundColor: AppColors.surfaceContainerLow,
     surfaceTintColor: Colors.transparent,

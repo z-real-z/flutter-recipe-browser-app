@@ -1,27 +1,29 @@
-
-
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'core/theme/app_theme.dart';
-import 'core/navigation/app_router.dart';
+import 'screens/home_screen.dart';
+import 'screens/category_screen.dart';
+import 'screens/detail_screen.dart';
+import 'screens/search_screen.dart';
 
 class LumiereApp extends StatelessWidget {
   const LumiereApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      // ── App Identity ──────────────────────────────────────────────────────
+    return MaterialApp(
       title: 'Lumière',
       debugShowCheckedModeBanner: false,
-
-      // ── Theme ─────────────────────────────────────────────────────────────
-      // Single dark theme — Lumière is AMOLED-dark by design.
-    
       themeMode: ThemeMode.dark,
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: Colors.black,
+      ),
 
-      // ── Router ────────────────────────────────────────────────────────────
-      routerConfig: AppRouter.router,
+      initialRoute: '/',
+      routes: {
+        '/': (_) => const HomeScreen(),
+        '/category': (_) => const CategoryScreen(),
+        '/detail': (_) => const DetailScreen(),
+        '/search': (_) => const SearchScreen(),
+      },
     );
   }
 }
